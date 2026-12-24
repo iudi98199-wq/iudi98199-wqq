@@ -3,10 +3,10 @@ android {
     namespace 'com.iudi.robloxai'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.iudi.robloxai'
+        applicationId 'com.iudi.robloxai.install'
         minSdk 23
         targetSdk 28
-        versionCode 20
-        versionName '2.0'
+        versionCode 21
+        versionName '2.1'
     }
 }
