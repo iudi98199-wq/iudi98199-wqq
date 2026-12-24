@@ -2,11 +2,24 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.iudi.robloxai'
     compileSdk 35
+    ndkVersion '27.2.12479018'
     defaultConfig {
         applicationId 'com.iudi.robloxai.install'
         minSdk 23
         targetSdk 28
         versionCode 21
         versionName '2.1'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+        externalNativeBuild {
+            cmake {
+                cppFlags '-std=c++17'
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path file('src/main/cpp/CMakeLists.txt')
+            version '3.31.6'
+        }
     }
 }

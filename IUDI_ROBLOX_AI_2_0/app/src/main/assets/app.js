@@ -2,12 +2,13 @@ const $ = s => document.querySelector(s);
 function apiUrl(path) {
   try {
     const base = window.AndroidBridge?.getApiBase?.() || "";
-    return base ? base.replace(/\\/$/, "") + path : path;
+    return base ? base.replace(/\/+$/, "") + path : path;
   } catch { return path; }
 }
 const $$ = s => [...document.querySelectorAll(s)];
 let messages = [];
 let conversations = JSON.parse(localStorage.getItem("iudi_history") || "[]");
+const offlineRequests = new Map();
 const promptBox = $("#prompt"), conversation = $("#conversation"), welcome = $("#welcome");
 
 function saveHistory() {
@@ -67,15 +68,67 @@ async function sendMessage(value) {
   promptBox.value=""; promptBox.style.height="auto"; $("#sendBtn").disabled=true;
   const pending=renderMessage("assistant","",true);
   try {
-    const res=await fetch(apiUrl("/api/chat"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
-    const data=await res.json();
-    if(!res.ok) throw new Error(data.error || "Não foi possível conectar à IA.");
-    pending.remove(); messages.push({role:"assistant",content:data.answer}); renderMessage("assistant",data.answer);
+    let answer;
+    if(window.AndroidBridge?.isOfflineModelReady?.()){
+      answer=await generateOfflineResponse();
+    }else{
+      const base=window.AndroidBridge?.getApiBase?.() || "";
+      if(!base) throw new Error("O modelo offline não está baixado e o servidor não foi configurado. Abra Configurações para baixar o modelo.");
+      const res=await fetch(apiUrl("/api/chat"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+      const data=await res.json();
+      if(!res.ok) throw new Error(data.error || "Não foi possível conectar à IA.");
+      answer=data.answer;
+    }
+    pending.remove(); messages.push({role:"assistant",content:answer}); renderMessage("assistant",answer);
   } catch(err) {
-    pending.remove(); const msg=`Não consegui obter uma resposta: ${err.message}\n\nVerifique se o servidor está rodando e se a chave da API foi configurada.`;
+    pending.remove(); const msg=`Não consegui obter uma resposta: ${err.message}\n\nConfira o status do modelo offline em Configurações ou a conexão com o servidor.`;
     messages.push({role:"assistant",content:msg}); renderMessage("assistant",msg);
   } finally { $("#sendBtn").disabled=false; promptBox.focus(); }
 }
+function generateOfflineResponse() {
+  return new Promise((resolve,reject)=>{
+    const id=`offline-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    offlineRequests.set(id,{resolve,reject});
+    try { window.AndroidBridge.generateOffline(id,JSON.stringify(messages.slice(-6))); }
+    catch(err) { offlineRequests.delete(id); reject(err); }
+  });
+}
+window.onOfflineAIResponse=(id,response)=>{
+  const request=offlineRequests.get(id); if(!request)return;
+  offlineRequests.delete(id); request.resolve(response);
+};
+window.onOfflineAIError=(id,error)=>{
+  const request=offlineRequests.get(id); if(!request)return;
+  offlineRequests.delete(id); request.reject(new Error(error));
+};
+function refreshOfflineModelStatus() {
+  if(!window.AndroidBridge?.getOfflineModelStatus)return;
+  const ready=window.AndroidBridge.isOfflineModelReady();
+  const status=window.AndroidBridge.getOfflineModelStatus();
+  $("#offlineModelStatus").textContent=status;
+  $("#offlineModelTag").textContent=ready?"Pronto":"Offline";
+  $("#offlineModelTag").style.background=ready?"#173b2d":"#3a2c20";
+  $("#offlineModelTag").style.color=ready?"#83e4b3":"#f1c078";
+  $("#downloadOfflineModel").textContent=ready?"Modelo offline pronto":"Baixar modelo offline (~400 MB)";
+  $("#downloadOfflineModel").disabled=ready;
+}
+window.onOfflineModelProgress=(_progress,status)=>{
+  $("#offlineModelStatus").textContent=status;
+  $("#offlineModelTag").textContent="Baixando";
+  $("#downloadOfflineModel").textContent="Download em andamento…";
+  $("#downloadOfflineModel").disabled=true;
+};
+window.onOfflineModelReady=status=>{
+  refreshOfflineModelStatus();
+  if(status) $("#offlineModelStatus").textContent=status;
+  checkStatus();
+};
+window.onOfflineModelError=status=>{
+  $("#offlineModelStatus").textContent=status;
+  $("#offlineModelTag").textContent="Erro";
+  $("#downloadOfflineModel").textContent="Tentar baixar novamente";
+  $("#downloadOfflineModel").disabled=false;
+};
 function showView(name) {
   $$(".view").forEach(v=>v.classList.remove("active"));
   $(`#${name}View`).classList.add("active");
@@ -97,6 +150,16 @@ function renderHistory() {
 async function checkStatus() {
   try {
     const r=await fetch(apiUrl("/api/status")); const d=await r.json();
+    if(window.AndroidBridge?.isOfflineModelReady?.()){
+      $("#statusDot").style.background="#55d69a";
+      $("#statusTitle").textContent="IA offline pronta";
+      $("#statusText").textContent="Modelo local · sem internet";
+      $("#modalStatus").textContent="Modelo local pronto · funciona offline";
+      $("#modalTag").textContent="Offline";
+      $("#modalTag").style.background="#173b2d";$("#modalTag").style.color="#83e4b3";
+      refreshOfflineModelStatus();
+      return;
+    }
     const ready=d.configured;
     $("#statusDot").style.background=ready?"#55d69a":"#e4aa4b";
     $("#statusTitle").textContent=ready?"IA configurada":"IA não configurada";
@@ -105,8 +168,19 @@ async function checkStatus() {
     $("#modalTag").textContent=ready?"Conectada":"Pendente";
     $("#modalTag").style.background=ready?"#173b2d":"#3a2c20";$("#modalTag").style.color=ready?"#83e4b3":"#f1c078";
   } catch {
-    $("#statusTitle").textContent="Servidor indisponível";$("#statusText").textContent="Inicie o servidor Node.js";
-    $("#modalStatus").textContent="Servidor indisponível";$("#modalTag").textContent="Offline";
+    if(window.AndroidBridge?.isOfflineModelReady?.()){
+      $("#statusDot").style.background="#55d69a";
+      $("#statusTitle").textContent="IA offline pronta";
+      $("#statusText").textContent="Modelo local · sem internet";
+      $("#modalStatus").textContent="Modelo local pronto · funciona offline";
+      $("#modalTag").textContent="Offline";
+      $("#modalTag").style.background="#173b2d";$("#modalTag").style.color="#83e4b3";
+    }else{
+      $("#statusTitle").textContent="IA não configurada";$("#statusText").textContent="Baixe o modelo offline";
+      $("#modalStatus").textContent="Servidor indisponível";
+      $("#modalTag").textContent="Offline";
+    }
+    refreshOfflineModelStatus();
   }
 }
 $("#sendBtn").addEventListener("click",()=>sendMessage());
@@ -120,9 +194,19 @@ $("#settingsBtn").onclick=$("#topSettings").onclick=()=>{$("#settingsModal").cla
 $("#closeSettings").onclick=()=>$("#settingsModal").classList.remove("open");
 $("#settingsModal").addEventListener("click",e=>{if(e.target.id==="settingsModal")$("#settingsModal").classList.remove("open");});
 $("#checkConnection").onclick=checkStatus;
+$("#downloadOfflineModel").onclick=()=>{
+  if(!window.AndroidBridge?.downloadOfflineModel){
+    $("#offlineModelStatus").textContent="Este recurso precisa do aplicativo Android.";
+    return;
+  }
+  $("#offlineModelStatus").textContent="Preparando download (~400 MB)...";
+  $("#downloadOfflineModel").disabled=true;
+  window.AndroidBridge.downloadOfflineModel();
+};
 $("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");
 window.addEventListener("beforeunload",saveHistory);
 checkStatus();
+refreshOfflineModelStatus();
 // Launcher: delega a abertura do Roblox ao sistema operacional.
 $("#launchRoblox").addEventListener("click",()=>{
   const status=$("#launcherStatus");

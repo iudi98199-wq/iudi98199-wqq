@@ -17,3 +17,5 @@
 .library-grid{padding:0 7% 15px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .library-note{margin:0 7% 45px}
 @media(max-width:650px){.library-grid{padding:0 16px 15px;grid-template-columns:1fr}.library-note{margin:0 16px 35px}}
+.primary-btn:disabled{opacity:.55;cursor:default}
+.modal{max-height:90vh;overflow-y:auto}

@@ -1,0 +1,12 @@
+Third-party components
+
+llama.cpp
+Copyright (c) the llama.cpp authors
+Source: https://github.com/ggml-org/llama.cpp
+License: MIT
+The Android build fetches revision 830f776cda5508e407b4fe307090337060b7b63e.
+
+Qwen2.5-Coder-0.5B-Instruct GGUF conversion
+Source: https://huggingface.co/bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF
+The original Qwen2.5-Coder model is licensed under Apache-2.0.
+The model is downloaded by the app on request and is not bundled in the APK.

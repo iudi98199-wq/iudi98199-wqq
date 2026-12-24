@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(iudi_llama LANGUAGES C CXX)
+
+set(LLAMA_CPP_SOURCE "$ENV{LLAMA_CPP_SOURCE}" CACHE PATH "Path to llama.cpp")
+if(NOT EXISTS "${LLAMA_CPP_SOURCE}/CMakeLists.txt")
+    message(FATAL_ERROR "Set LLAMA_CPP_SOURCE to the pinned llama.cpp checkout")
+endif()
+
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
+set(GGML_CPU_ALL_VARIANTS OFF CACHE BOOL "" FORCE)
+set(GGML_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GGML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(GGML_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+
+add_subdirectory("${LLAMA_CPP_SOURCE}" "${CMAKE_BINARY_DIR}/llama.cpp" EXCLUDE_FROM_ALL)
+
+add_library(iudi_llama SHARED offline_model.cpp)
+target_compile_features(iudi_llama PRIVATE cxx_std_17)
+target_link_libraries(iudi_llama PRIVATE llama android log)

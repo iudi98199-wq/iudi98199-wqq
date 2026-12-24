@@ -114,6 +114,9 @@
       <div class="eyebrow">PREFERÊNCIAS</div><h2>Configurações</h2>
       <p>O servidor conecta a IA usando uma chave protegida no ambiente do servidor.</p>
       <div class="setting-row"><div><b>Status da IA</b><small id="modalStatus">Verificando...</small></div><span class="status-tag" id="modalTag">...</span></div>
+      <div class="setting-row"><div><b>Modelo IA offline</b><small id="offlineModelStatus">Verificando modelo...</small></div><span class="status-tag" id="offlineModelTag">Offline</span></div>
+      <div class="security-note">Baixe o modelo Qwen Coder uma vez (~400 MB, requer internet e espaço livre). Depois, as conversas são processadas no aparelho, sem enviar prompts pela rede.</div>
+      <button class="primary-btn" id="downloadOfflineModel">Baixar modelo offline (~400 MB)</button>
       <div class="security-note"><b>🔒 Segurança da API</b><br>Não cole sua chave de API nesta página. Configure <code>OPENAI_API_KEY</code> no servidor. Assim, ela não fica exposta no navegador.</div>
       <button class="primary-btn" id="checkConnection">Verificar conexão</button>
       <div class="modal-foot">IUDI ROBLOX AI · versão 1.0</div>

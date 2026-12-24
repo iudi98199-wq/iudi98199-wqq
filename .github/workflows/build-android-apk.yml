@@ -33,7 +33,14 @@ jobs:
           dirname "$sdkmanager_path" >> "$GITHUB_PATH"
 
       - name: Instalar plataforma Android 35
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.31.6"
+
+      - name: Baixar código-fonte do llama.cpp
+        run: |
+          git init "$RUNNER_TEMP/llama.cpp"
+          git -C "$RUNNER_TEMP/llama.cpp" fetch --depth 1 https://github.com/ggml-org/llama.cpp.git 830f776cda5508e407b4fe307090337060b7b63e
+          git -C "$RUNNER_TEMP/llama.cpp" checkout FETCH_HEAD
+          echo "LLAMA_CPP_SOURCE=$RUNNER_TEMP/llama.cpp" >> "$GITHUB_ENV"
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
