@@ -51,10 +51,16 @@ jobs:
         working-directory: IUDI_ROBLOX_AI_2_0
         run: gradle --no-daemon assembleDebug
 
+      - name: Verificar disponibilidade do modelo offline
+        run: |
+          curl --fail --silent --show-error --location --head --max-time 60 \
+            "https://huggingface.co/bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-0.5B-Instruct-Q4_K_M.gguf?download=true" \
+            --output /dev/null
+
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
           name: IUDI-ROBLOX-AI-APK
-          path: IUDI_ROBLOX_AI_2_0/app/build/outputs/apk/debug/app-debug.apk
+          path: IUDI_ROBLOX_AI_2_0/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14

@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private File modelFile;
     private long modelDownloadId = -1;
     private volatile boolean offlineModelReady;
+    private volatile boolean offlineModelLoading;
     private volatile String offlineModelStatus = "Modelo offline ainda não baixado.";
     private final ExecutorService modelExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -114,8 +115,12 @@ public class MainActivity extends Activity {
             notifyWeb("onOfflineModelReady", offlineModelStatus);
             return;
         }
+        if (offlineModelLoading) {
+            notifyWeb("onOfflineModelProgress", 100, offlineModelStatus);
+            return;
+        }
         if (modelDownloadId >= 0) {
-            pollModelDownload();
+            notifyWeb("onOfflineModelProgress", 0, offlineModelStatus);
             return;
         }
         try {
@@ -223,6 +228,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadOfflineModel() {
+        offlineModelLoading = true;
         try {
             if (!isValidModelFile()) {
                 modelFile.delete();
@@ -239,6 +245,8 @@ public class MainActivity extends Activity {
             offlineModelReady = false;
             offlineModelStatus = "Falha ao carregar modelo: " + errorMessage(e);
             notifyWeb("onOfflineModelError", offlineModelStatus);
+        } finally {
+            offlineModelLoading = false;
         }
     }
 

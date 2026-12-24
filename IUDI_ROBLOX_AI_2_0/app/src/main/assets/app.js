@@ -20,7 +20,7 @@ function saveHistory() {
 function escapeHtml(s) { return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function formatText(text) {
   // Renderiza blocos de código e texto simples sem interpretar HTML enviado pela IA.
-  const chunks = text.split(/```([\\w-]*)\\n?([\\s\\S]*?)```/g);
+  const chunks = text.split(/```([\w-]*)\n?([\s\S]*?)```/g);
   let out = "";
   for (let i=0;i<chunks.length;i+=3) {
     if (chunks[i]) out += escapeHtml(chunks[i]).replace(/`([^`]+)`/g,"<code>$1</code>");
