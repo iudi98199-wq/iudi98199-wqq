@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.iudi.robloxai'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.iudi.robloxai'
+        minSdk 23
+        targetSdk 28
+        versionCode 20
+        versionName '2.0'
+    }
+}

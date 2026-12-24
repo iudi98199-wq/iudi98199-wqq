@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <meta name="description" content="IUDI ROBLOX AI - seu estúdio de criação Roblox com inteligência artificial.">
+  <title>IUDI ROBLOX AI</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><img src="assets/app-icon.png" alt="IUDI"></div>
+        <div><strong>IUDI <span>ROBLOX AI</span></strong><small>STUDIO INTELIGENTE</small></div>
+      </div>
+      <button class="new-chat" id="newChat"><span>＋</span> Nova conversa</button>
+      <div class="side-label">ESPAÇO DE TRABALHO</div>
+      <button class="nav-item active" data-view="chat"><span>◈</span> Assistente IA</button>
+      <button class="nav-item" data-view="tools"><span>▦</span> Ferramentas</button>
+      <button class="nav-item" data-view="history"><span>◷</span> Histórico</button>
+      <button class="nav-item" data-view="launcher"><span>▶</span> Launcher Roblox</button>
+      <button class="nav-item" data-view="library"><span>▤</span> Biblioteca Luau</button>
+      <div class="sidebar-bottom">
+        <div class="status-card"><i id="statusDot"></i><div><b id="statusTitle">Verificando IA...</b><small id="statusText">Conexão com servidor</small></div></div>
+        <button class="nav-item" id="settingsBtn"><span>⚙</span> Configurações</button>
+        <div class="profile"><div class="avatar">IU</div><div><b>Desenvolvedor</b><small>Workspace local</small></div><span class="more">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuBtn" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="pageName">Assistente IA</b></div>
+        <div class="top-actions"><span class="online-pill"><i></i> AI STUDIO</span><button class="icon-btn" id="topSettings" title="Configurações">⚙</button></div>
+      </header>
+
+      <section class="view active" id="chatView">
+        <div class="welcome" id="welcome">
+          <div class="orb"><div>✦</div></div>
+          <div class="eyebrow">SEU PARCEIRO DE DESENVOLVIMENTO</div>
+          <h1>O que vamos <span>criar</span><br>no Roblox hoje?</h1>
+          <p>Descreva sua ideia. A IA ajuda a transformar seu conceito em scripts Luau, sistemas e planos de jogo.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Crie um sistema completo de moedas e loja para meu jogo Roblox."><span>◈</span><b>Sistema de moedas</b><small>Moedas, loja e salvamento</small></button>
+            <button class="suggestion" data-prompt="Crie um NPC inimigo que patrulha, detecta jogadores e persegue usando PathfindingService."><span>♟</span><b>NPC inteligente</b><small>Patrulha e perseguição</small></button>
+            <button class="suggestion" data-prompt="Planeje um jogo de terror multiplayer no Roblox, com mapa, objetivos e sistema de partidas."><span>☾</span><b>Jogo de terror</b><small>Ideia até protótipo</small></button>
+            <button class="suggestion" data-prompt="Crie uma interface GUI moderna de inventário para Roblox usando Luau."><span>▣</span><b>Interface GUI</b><small>Inventário e menus</small></button>
+          </div>
+        </div>
+        <div class="conversation" id="conversation" aria-live="polite"></div>
+        <div class="composer-wrap">
+          <div class="composer">
+            <textarea id="prompt" rows="1" placeholder="Descreva o que você quer criar no Roblox..." aria-label="Sua mensagem"></textarea>
+            <div class="composer-footer"><span class="hint">A IA pode cometer erros. Teste os scripts no Roblox Studio.</span><button id="sendBtn" class="send-btn" aria-label="Enviar mensagem">↑</button></div>
+          </div>
+          <div class="fineprint">IUDI ROBLOX AI pode gerar código e arquivos de texto. A montagem e publicação do jogo são feitas no Roblox Studio.</div>
+        </div>
+      </section>
+
+      <section class="view" id="toolsView">
+        <div class="page-heading"><div class="eyebrow">CENTRAL DE CRIAÇÃO</div><h2>Ferramentas <span>IA</span></h2><p>Escolha um ponto de partida ou descreva sua própria ideia no chat.</p></div>
+        <div class="tool-grid">
+          <article class="tool-card" data-prompt="Crie um script Luau completo para"><div class="tool-icon">⌘</div><h3>Gerador de scripts</h3><p>Scripts Luau com explicação de instalação no Explorer.</p><button>Usar ferramenta ↗</button></article>
+          <article class="tool-card" data-prompt="Me ajude a planejar e construir um mapa Roblox com"><div class="tool-icon">▧</div><h3>Planejador de mapas</h3><p>Áreas, iluminação, ambientação e organização do mapa.</p><button>Usar ferramenta ↗</button></article>
+          <article class="tool-card" data-prompt="Crie um sistema de NPC para Roblox com"><div class="tool-icon">♟</div><h3>Criador de NPCs</h3><p>Comportamentos, diálogos e lógica de personagens.</p><button>Usar ferramenta ↗</button></article>
+          <article class="tool-card" data-prompt="Crie uma interface Roblox GUI com"><div class="tool-icon">▣</div><h3>Designer de GUI</h3><p>Menus, HUD, inventários e lojas com Luau.</p><button>Usar ferramenta ↗</button></article>
+          <article class="tool-card" data-prompt="Desenhe a arquitetura de um jogo Roblox completo sobre"><div class="tool-icon">✧</div><h3>Criador de jogos</h3><p>Documento de design, sistemas e etapas de produção.</p><button>Usar ferramenta ↗</button></article>
+          <article class="tool-card" data-prompt="Crie um sistema de combate Roblox com"><div class="tool-icon">⚔</div><h3>Sistemas de combate</h3><p>Combate, habilidades, cooldowns e balanceamento.</p><button>Usar ferramenta ↗</button></article>
+        </div>
+      </section>
+
+      <section class="view" id="launcherView">
+        <div class="page-heading"><div class="eyebrow">ROBLOX COMPANION</div><h2>Launcher <span>Roblox</span></h2><p>Abra o Roblox e use o IUDI como assistente de desenvolvimento separado.</p></div>
+        <div class="launcher-panel">
+          <div class="launcher-symbol">▶</div>
+          <h3>Iniciar Roblox</h3>
+          <p id="launcherStatus">O app pode tentar abrir o Roblox. A confirmação de instalação é feita pelo Android ou navegador.</p>
+          <button class="primary-btn" id="launchRoblox">Abrir Roblox</button>
+          <small>Se o Roblox não estiver instalado, o link oficial será aberto para você instalar.</small>
+        </div>
+        <div class="security-note launcher-note"><b>Como funciona</b><br>O launcher não injeta código no Roblox nem executa scripts dentro de jogos. O IUDI gera e explica scripts Luau para você testar no Roblox Studio.</div>
+      </section>
+
+      <section class="view" id="libraryView">
+        <div class="page-heading"><div class="eyebrow">RECURSOS PARA SEUS PROJETOS</div><h2>Biblioteca <span>Luau</span></h2><p>Exemplos iniciais para estudar, adaptar e testar em experiências que você controla.</p></div>
+        <div class="library-grid">
+          <article class="tool-card"><div class="tool-icon">◈</div><h3>Leaderstats</h3><p>Placar básico de moedas criado no servidor.</p><button data-file="leaderstats.server.lua">Ver instruções ↗</button></article>
+          <article class="tool-card"><div class="tool-icon">⚑</div><h3>Checkpoints</h3><p>Salva o último checkpoint tocado durante a sessão.</p><button data-file="checkpoint.server.lua">Ver instruções ↗</button></article>
+          <article class="tool-card"><div class="tool-icon">⇧</div><h3>Sprint</h3><p>Exemplo de corrida com entrada de teclado.</p><button data-file="sprint.localscript.lua">Ver instruções ↗</button></article>
+          <article class="tool-card"><div class="tool-icon">⬡</div><h3>Segurança RemoteEvents</h3><p>Checklist para validar ações no servidor.</p><button data-file="remoteevent-security.md">Ver instruções ↗</button></article>
+        </div>
+        <div class="security-note library-note">Os arquivos também estão na pasta <code>biblioteca</code> dentro do ZIP. Use o Roblox Studio para instalar e testar os exemplos.</div>
+      </section>
+
+      <section class="view" id="historyView">
+        <div class="page-heading"><div class="eyebrow">SUAS CRIAÇÕES</div><h2>Histórico</h2><p>As conversas ficam salvas neste navegador.</p></div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+  </div>
+
+  <button class="floating-toggle" id="floatToggle" title="Abrir assistente flutuante">✦</button>
+  <aside class="floating-assistant" id="floatingAssistant">
+    <div class="float-head" id="floatHead"><b>✦ IUDI ASSISTANT</b><button id="floatClose" aria-label="Fechar">×</button></div>
+    <div class="float-body"><p>Crie ou tire dúvidas sobre scripts Luau para seu projeto.</p><textarea id="floatPrompt" rows="3" placeholder="Ex.: crie um sistema de sprint..."></textarea><button class="primary-btn" id="floatSend">Perguntar à IA</button><small>O painel é arrastável dentro do IUDI. Não fica sobre outros aplicativos.</small></div>
+  </aside>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <button class="modal-close" id="closeSettings">×</button>
+      <div class="eyebrow">PREFERÊNCIAS</div><h2>Configurações</h2>
+      <p>O servidor conecta a IA usando uma chave protegida no ambiente do servidor.</p>
+      <div class="setting-row"><div><b>Status da IA</b><small id="modalStatus">Verificando...</small></div><span class="status-tag" id="modalTag">...</span></div>
+      <div class="security-note"><b>🔒 Segurança da API</b><br>Não cole sua chave de API nesta página. Configure <code>OPENAI_API_KEY</code> no servidor. Assim, ela não fica exposta no navegador.</div>
+      <button class="primary-btn" id="checkConnection">Verificar conexão</button>
+      <div class="modal-foot">IUDI ROBLOX AI · versão 1.0</div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
