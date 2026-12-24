@@ -20,6 +20,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Localizar Android SDK
+        run: |
+          sdk_root=/usr/local/lib/android/sdk
+          sdkmanager_path="$(find "$sdk_root/cmdline-tools" -mindepth 3 -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$sdkmanager_path" ]; then
+            echo "sdkmanager não encontrado em $sdk_root/cmdline-tools" >&2
+            exit 1
+          fi
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "$sdk_root/platform-tools" >> "$GITHUB_PATH"
+          dirname "$sdkmanager_path" >> "$GITHUB_PATH"
+
       - name: Instalar plataforma Android 35
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
